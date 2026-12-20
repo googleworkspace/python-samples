@@ -17,6 +17,7 @@ limitations under the License.
 import base64
 import mimetypes
 import os
+from email import encoders
 from email.message import EmailMessage
 from email.mime.audio import MIMEAudio
 from email.mime.base import MIMEBase
@@ -96,18 +97,19 @@ def build_file_part(file):
     content_type = "application/octet-stream"
   main_type, sub_type = content_type.split("/", 1)
   if main_type == "text":
-    with open(file, "rb"):
-      msg = MIMEText("r", _subtype=sub_type)
+    with open(file, "r", encoding="utf-8") as fp:
+      msg = MIMEText(fp.read(), _subtype=sub_type)
   elif main_type == "image":
-    with open(file, "rb"):
-      msg = MIMEImage("r", _subtype=sub_type)
+    with open(file, "rb") as fp:
+      msg = MIMEImage(fp.read(), _subtype=sub_type)
   elif main_type == "audio":
-    with open(file, "rb"):
-      msg = MIMEAudio("r", _subtype=sub_type)
+    with open(file, "rb") as fp:
+      msg = MIMEAudio(fp.read(), _subtype=sub_type)
   else:
-    with open(file, "rb"):
+    with open(file, "rb") as fp:
       msg = MIMEBase(main_type, sub_type)
-      msg.set_payload(file.read())
+      msg.set_payload(fp.read())
+    encoders.encode_base64(msg)
   filename = os.path.basename(file)
   msg.add_header("Content-Disposition", "attachment", filename=filename)
   return msg
